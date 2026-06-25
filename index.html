@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑板上看不懂的文字：跨國銜轉教育的教學難題 | 數位專題</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #fbf8f3;      /* 溫柔奶油底色 */
+            --primary-coral: #ff7675; /* 活潑粉紅/珊瑚色 */
+            --accent-yellow: #ffeaa7; /* 閃亮明黃色 */
+            --mint-teal: #55efc4;     /* 亮眼薄荷綠 */
+            --dark-text: #2d3436;     /* 深色字體 */
+            --light-card: #ffffff;    /* 卡片白色 */
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--dark-text);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* 漂浮的注音符號花邊背景 */
+        .bopomofo-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .floating-char {
+            position: absolute;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            color: rgba(255, 118, 117, 0.08);
+            font-size: 90px;
+            user-select: none;
+            animation: floatAnim 12s infinite linear;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 1. 視覺大頭屏 Header */
+        header {
+            height: 100vh;
+            background: linear-gradient(135deg, #ffeaa7 0%, #ff7675 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            color: white;
+        }
+        header h1 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 3.8rem;
+            margin: 0 0 20px 0;
+            font-weight: 900;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.15);
+            line-height: 1.3;
+        }
+        header p.subtitle {
+            font-size: 1.4rem;
+            margin: 0 0 40px 0;
+            font-weight: 500;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 25px;
+            border-radius: 50px;
+        }
+        .scroll-down {
+            font-size: 1.1rem;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* 2. 報導主體內容排版 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 滾動漸顯動畫效果 */
+        .scroll-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.2s ease-out;
+            margin-bottom: 80px;
+        }
+        .scroll-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .article-card {
+            background-color: var(--light-card);
+            padding: 45px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            border-left: 8px solid var(--primary-coral);
+        }
+
+        h2 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 2rem;
+            color: var(--dark-text);
+            margin-top: 0;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        h2 span.badge {
+            background-color: var(--accent-yellow);
+            color: #d63031;
+            padding: 2px 12px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        p.content-text {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #4a4a4a;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* 故事引用區塊 */
+        .quote-block {
+            background-color: #fff0f3;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+        }
+        .quote-block::before {
+            content: "“";
+            font-family: serif;
+            font-size: 5rem;
+            color: rgba(255, 118, 117, 0.2);
+            position: absolute;
+            top: -10px; left: 15px;
+        }
+        .quote-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #555;
+            padding-left: 20px;
+            line-height: 1.7;
+        }
+
+        /* 3. 數據圖表樣式 */
+        .chart-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            margin: 40px 0;
+            border: 2px dashed #fab1a0;
+        }
+        .chart-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2d3436;
+        }
+        .bar-group {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .bar-label { font-weight: bold; text-align: right; font-size: 1rem; }
+        .bar-track {
+            background-color: #eee;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-coral), #ffb7b2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            width: 0%; /* JS控制動畫 */
+            transition: width 1.5s ease-in-out;
+        }
+        .chart-footer {
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        /* 4. 互動注音字卡模擬器 */
+        .interactive-box {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff 100%);
+            border: 3px solid var(--accent-yellow);
+            border-radius: 24px;
+            padding: 35px;
+            text-align: center;
+            margin: 40px 0;
+        }
+        .card-container {
+            width: 220px;
+            height: 280px;
+            margin: 25px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 16px;
+        }
+        .card-container.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid var(--primary-coral);
+            background: white;
+        }
+        .card-front {
+            background-color: #fff;
+        }
+        .card-back {
+            background-color: #fff0f3;
+            transform: rotateY(180deg);
+            padding: 20px;
+        }
+        .zhuyin-large {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--primary-coral);
+            font-family: 'Noto Serif TC', serif;
+        }
+        .btn-action {
+            background-color: var(--primary-coral);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 118, 117, 0.3);
+            transition: 0.3s;
+        }
+        .btn-action:hover {
+            transform: scale(1.05);
+            background-color: #e84118;
+        }
+
+        /* 頁尾 */
+        footer {
+            background-color: var(--dark-text);
+            color: #b2bec3;
+            text-align: center;
+            padding: 50px 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 2;
+        }
+        footer a { color: var(--accent-yellow); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="bopomofo-overlay" id="char-bg"></div>
+
+<header id="top">
+    <h1>黑板上看不懂的文字<br>跨國銜轉教育的教學難題</h1>
+    <p class="subtitle">政大《大學報》第1826期 ‧ 數位專題特輯</p>
+    <div class="scroll-down" onclick="scrollToContent()">
+        <p>向下滾動閱讀完整報導</p>
+        <i class="fa-solid fa-chevron-down style='font-size:1.5rem;'"></i>
+    </div>
+</header>
+
+<div class="container" id="main-content">
+
+    <div class="scroll-section">
+        <div class="article-card">
+            <h2><span class="badge">ㄅ</span> 降級與注音的漫長起點</h2>
+            <p class="content-text">
+                「塑膠字卡正面寫著中文『西瓜』，背面則標示注音『ㄒㄧㄍㄨㄚ』與圖片。」來自越南的新住民二代（以下簡稱新二代）達達（化名）回憶，自己11歲返臺、降級就讀國小時，在沒有專業教師陪伴下，只能由志工哥哥姊姊協助，靠著字卡學習。他坦言，光是注音就學了三個月。
+            </p>
+            <div class="quote-block">
+                <p class="quote-text">「最困難的問題是沒辦法表達出自己的問題。」在課堂上，他只能發呆，或在筆記本上畫畫。由於沒有人真正理解他的處境，他只能一再告訴自己：「算了。」</p>
+            </div>
+            <p class="content-text">
+                同樣來自越南、返臺後也曾降級就讀的跨轉生王宜靜回憶，自己當時幾乎沒有中文能力。她聽不懂老師上課，看不懂考卷內容，第一份中文考卷掛零，但老師又難以單獨為他調整授課方式，「我就只能一個人消化。」
+            </p>
+        </div>
+    </div>
+
+    <div class="scroll-section">
+        <div class="interactive-box">
+            <h3>🧩 互動體驗：體驗跨轉生的字卡視角</h3>
+            <p>點擊下方的字卡將其翻面，感受達達11歲回台時，面對全然陌生文字的學習狀態：</p>
+            
+            <div class="card-container" onclick="flipCard()">
+                <div class="card-inner" id="interactive-card">
+                    <div class="card-front">
+                        <div class="zhuyin-large">ㄒㄧ<br>ㄍㄨㄚ</div>
+                        <span style="color:#aaa; font-size:0.85rem; margin-top:10px;"><i class="fa-solid fa-rotate"></i> 點擊翻面</span>
+                    </div>
+                    <div class="card-back">
+                        <h2 style="color:var(--primary-coral); justify-content:center; margin-bottom:10px;">西瓜 🍉</h2>
+                        <p style="font-size:0.95rem; color:#555; line-height:1.5;">對跨轉生來說，光是要把這串符號與現實生活中的水果連結，就需要花上數個月的掙扎。</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-action" onclick="flipCard()">點擊翻轉字卡</button>
+        </div>
+    </div>
+
+    <div class="scroll-section">
+        <div class="article-card">
+            <h2><span class="badge">ㄆ</span> 跨越國界的學習斷層</h2>
+            <p class="content-text">
+                根據教育部統計，<b>113學年度高中以下新住民在學子女共26.5萬人，佔全體學生6.7%</b>。而在新二代學生中，有一群人的處境更複雜──他們被稱為「跨國銜轉學生」（以下簡稱跨轉生）。
+            </p>
+            <p class="content-text">
+                所謂「跨國銜轉」，乃指新住民子女在臺灣之外的國家生活一段時間後再度返臺就學，並因華語能力不足，在生活與學習上遭遇困難。這類學生的家庭背景大致有兩種：雙親皆為外籍，或一方為臺籍、另一方為外籍。
+            </p>
+            
+            <div class="chart-box">
+                <div class="chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--primary-coral); margin-right:10px;"></i> 跨轉生返台前居住地分布比例</div>
+                <div class="bar-group">
+                    <div class="bar-label">越南籍</div>
+                    <div class="bar-track"><div class="bar-fill" data-percent="42">42%</div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label">菲律賓等東南亞</div>
+                    <div class="bar-track"><div class="bar-fill" data-percent="23">23%</div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label">其他國家地區</div>
+                    <div class="bar-track"><div class="bar-fill" data-gradient="yes" data-percent="35">35%</div></div>
+                </div>
+                <div class="chart-footer">資料來源：教育部國民及學前教育署新住民子女教育網 / 圖表製作：數位專題小組</div>
+            </div>
+
+            <p class="content-text">
+                這些孩子大多在幼年便被送回父母其中一方的母國由親戚照料，之後再因居留期限屆滿等各種因素回到臺灣。他們帶著在母國生活多年的記憶與習慣踏上臺灣，迎面而來的卻是全然陌生的環境。
+            </p>
+        </div>
+    </div>
+
+    <div class="scroll-section">
+        <div class="article-card">
+            <h2><span class="badge">ㄇ</span> 體制因應與教育支持計畫</h2>
+            <p class="content-text">
+                教育部自109年推動「跨國銜轉學生教育支持與服務精進」計畫（註一）以來，<b>近六年累計輔導高級中等以下學校的跨轉生達2,878人</b>，其中逾六成自越南、菲律賓等東南亞國家。統計顯示，跨轉生返臺前居住地以越南最多，占比逾四成，學生人數並以台北和高雄等都會區較為集中。
+            </p>
+            <p class="content-text" style="font-size:0.9rem; color:#7f8c8d; border-top:1px solid #eee; padding-top:15px;">
+                註一：跨國銜轉學生教育支持與服務精進計畫由教育部國民及學前教育署聯合國立高雄師範大學於2017年合作建構，目前已邁入第三期。旨在推動跨轉生相關政策及「跨轉生線上教育支持與服務系統」的建置。
+            </p>
+        </div>
+    </div>
+
+    <div class="scroll-section">
+        <div class="article-card" style="border-left-color: var(--mint-teal);">
+            <h2><span class="badge" style="background-color:var(--mint-teal); color:white;">ㄈ</span> 進入校園後的隱形門檻</h2>
+            <p class="content-text">
+                對跨轉生來說，進入臺灣校園後，語言、教材，甚至老師與同學聊天的方式，都可能變成新的門檻。在此方面，各縣市並非全無因應。
+            </p>
+            <p class="content-text">
+                以台北市為例，跨轉生申請入學後，學校須召開「習得會議」，由跨處室人員共同評估學生的華語能力與學習落差。然而，如何在有限的教學資源下，真正打破那面「黑板上看不懂的文字」的高牆，仍是台灣教育制度需要持續精進的漫長難題。
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>
+        文本報導來源：<a href="https://unews.nccu.edu.tw/unews/transnationalstudentsi-education-immigration" target="_blank">政大《大學報》第1826期 專題報導</a><br>
+        記者／黃律齊、林庭如、江虹、蔡得曦報導 ‧ 圖表製作／黃律齊
+    </p>
+    <p style="margin-top:25px; font-size:0.8rem; color:#747d8c;">
+        本網頁為大專院校網頁設計與 LLM 協作之互動數位專題作業練習
+    </p>
+    <div style="margin-top: 15px;">
+        <button class="btn-action" style="padding: 6px 15px; font-size: 0.85rem;" onclick="window.scrollTo(0,0)">返回頂部 <i class="fa-solid fa-arrow-up"></i></button>
+    </div>
+</footer>
+
+<script>
+    // 1. 自動生成背景緩緩上升的注音符號花邊
+    const zhuyinChars = ['ㄅ', 'ㄆ', 'ㄇ', 'ㄈ', 'ㄉ', 'ㄊ', 'ㄋ', 'ㄌ', 'ㄍ', 'ㄎ', 'ㄏ', 'ㄒ', 'ㄧ', 'ㄍ', 'ㄨ', 'ㄚ'];
+    const bgContainer = document.getElementById('char-bg');
+    
+    function createFloatingChar() {
+        const charDiv = document.createElement('div');
+        charDiv.className = 'floating-char';
+        charDiv.innerText = zhuyinChars[Math.floor(Math.random() * zhuyinChars.length)];
+        
+        // 隨機左右位置與動畫延遲、大小
+        charDiv.style.left = Math.random() * 95 + 'vw';
+        charDiv.style.fontSize = (Math.random() * 60 + 40) + 'px';
+        charDiv.style.animationDuration = (Math.random() * 6 + 9) + 's'; // 9-15秒
+        
+        bgContainer.appendChild(charDiv);
+        
+        // 動畫結束後移除
+        setTimeout(() => {
+            charDiv.remove();
+        }, 15000);
+    }
+    
+    // 初始生成一些，並定時補充
+    for(let i=0; i<8; i++) {
+        setTimeout(createFloatingChar, Math.random() * 5000);
+    }
+    setInterval(createFloatingChar, 2500);
+
+    // 2. 點擊按鈕向下滾動
+    function scrollToContent() {
+        document.getElementById('main-content').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 3. 互動字卡翻面
+    function flipCard() {
+        const card = document.getElementById('interactive-card-wrapper') || document.querySelector('.card-container');
+        card.classList.toggle('flipped');
+    }
+
+    // 4. 滾動偵測：區塊淡入與動態圖表條伸長動畫
+    const sections = document.querySelectorAll('.scroll-section');
+    
+    const observerOptions = {
+        root: null,
+        threshold: 0.15
+    };
+
+    const sectionObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                
+                // 如果區塊內包含圖表，觸發圖表動畫
+                const bars = entry.target.querySelectorAll('.bar-fill');
+                if (bars.length > 0) {
+                    bars.forEach(bar => {
+                        const percent = bar.getAttribute('data-percent');
+                        bar.style.width = percent + '%';
+                    });
+                }
+            }
+        });
+    }, observerOptions);
+
+    sections.forEach(sec => {
+        sectionObserver.observe(sec);
+    });
+</script>
+
+</body>
+</html>
